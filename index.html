@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aero Choice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="aura aura-one"></div>
+  <div class="aura aura-two"></div>
+  <div class="sun"></div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>AERO<span>01</span></span>
+      </div>
+      <div class="status"><span></span> SYSTEM ONLINE</div>
+    </header>
+
+    <section class="menu" id="menu" aria-label="Главное меню">
+      <div class="menu-badge">AERO // CHALLENGE</div>
+      <h1>Выбери режим</h1>
+      <p class="menu-subtitle">90 случайных утверждений. Один выбор — правда или ложь.</p>
+      <div class="mode-grid">
+        <button class="mode-card" type="button" data-mode="true">
+          <span class="mode-icon">T</span>
+          <span>
+            <strong>ПРАВДА</strong>
+            <small>Определяй верные факты</small>
+          </span>
+        </button>
+        <button class="mode-card" type="button" data-mode="lie">
+          <span class="mode-icon lie-icon">F</span>
+          <span>
+            <strong>ЛОЖЬ</strong>
+            <small>Находи неверные утверждения</small>
+          </span>
+        </button>
+      </div>
+      <div class="menu-stats">
+        <span>90 УРОВНЕЙ</span>
+        <span>RANDOM SIGNAL</span>
+        <span>NO LIMITS</span>
+      </div>
+    </section>
+
+    <section class="quiz" id="quiz" aria-live="polite" hidden>
+      <div class="progress-row">
+        <span id="stepLabel">УРОВЕНЬ 01 / 90</span>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      </div>
+
+      <div class="question-wrap">
+        <div class="orbit orbit-left"></div>
+        <div class="orbit orbit-right"></div>
+        <p class="eyebrow" id="eyebrow">ПРОВЕРКА СИГНАЛА</p>
+        <h1 id="question">Утверждение</h1>
+      </div>
+
+      <div class="answers" id="answers">
+        <button class="answer yes" type="button" data-answer="true">
+          <span class="answer-icon" aria-hidden="true">✓</span>
+          <span>ПРАВДА</span>
+        </button>
+        <button class="answer no" type="button" data-answer="false">
+          <span class="answer-icon" aria-hidden="true">×</span>
+          <span>ЛОЖЬ</span>
+        </button>
+      </div>
+
+      <aside class="bob" id="bob" aria-label="Нейробот Боб">
+        <div class="bob-bubble" id="bobBubble">
+          <span class="bob-name">БОБ // NEURAL PУЗЫРЬ</span>
+          <p id="bobText">Три секунды. Я почти проснулся.</p>
+          <div class="bob-break-meter">
+            <span id="bobBreakLabel">СЧЁТЧИК СРЫВА</span>
+            <strong id="bobBreakCount">0 / 10</strong>
+          </div>
+          <div class="bob-inventory"><span>АРСЕНАЛ</span><strong id="bobItemCount">656 предметов</strong></div>
+        </div>
+        <button class="bob-orb" id="bobHelp" type="button" aria-label="Попросить Боба помочь">
+          <span class="bob-face"><i></i><i></i></span>
+          <span class="bob-status" id="bobStatus">IDLE</span>
+        </button>
+      </aside>
+    </section>
+
+    <footer>
+      <span>SELECT YOUR PATH</span>
+      <span class="coordinate">55°45′N / 37°37′E</span>
+    </footer>
+  </main>
+
+  <div class="pin-tool" id="pinTool" role="button" tabindex="0" aria-label="Игла">
+    <span class="pin-dot"></span>
+    <span class="pin-head"></span>
+    <span class="pin-tip"></span>
+  </div>
+
+  <div class="hammer-tool" id="hammerTool" role="button" tabindex="0" aria-label="Молот" title="Возьми молот">
+    <span class="hammer-head"></span>
+    <span class="hammer-handle"></span>
+  </div>
+
+  <script>
+    const questionBank = [
+      ["Земля вращается вокруг Солнца.", true],
+      ["Вода замерзает при температуре ниже нуля градусов Цельсия.", true],
+      ["У человека три сердца.", false],
+      ["Осьминог имеет три сердца.", true],
+      ["Солнце является планетой.", false],
+      ["В одном километре 1000 метров.", true],
+      ["Самая большая планета Солнечной системы — Юпитер.", true],
+      ["Луна больше Земли.", false],
+      ["Человеческий мозг использует только 10 процентов своих возможностей.", false],
+      ["Африка — самый жаркий материк.", true],
+      ["Столица Японии — Пекин.", false],
+      ["Столица Японии — Токио.", true],
+      ["Кит — рыба.", false],
+      ["Кит — млекопитающее.", true],
+      ["Венера — ближайшая к Солнцу планета.", false],
+      ["Меркурий — ближайшая к Солнцу планета.", true],
+      ["Канарейка относится к птицам.", true],
+      ["Радиоактивность открывал Маркони.", false],
+      ["Рентгеновские лучи открыли случайно.", true],
+      ["Горы никогда не растут.", false],
+      ["Авокадо относится к ягодам.", true],
+      ["Банан растёт на травянистом растении.", true],
+      ["Арбуз относится к овощам по ботанической классификации.", false],
+      ["Вдох безвыходный — вы неправы.", false],
+      ["У пчёл есть пять глаз.", true],
+      ["Пингвины умеют летать.", false],
+      ["Акула относится к рыбам.", true],
+      ["Слоны умеют плавать.", true],
+      ["У пауков обычно восемь ног.", true],
+      ["Муравьи могут жить в космосе.", false],
+      ["Северный полюс находится на суше.", false],
+      ["Антарктида покрыта льдом.", true],
+      ["Гренландия является самой большой островной частью мира.", true],
+      ["Австралия — и континент, и страна.", true],
+      ["Вода может существовать в твёрдом, жидком и газообразном состоянии.", true],
+      ["Ртуть не является металлом.", false],
+      ["Золото легче алюминия.", false],
+      ["Алмаз образован из углерода.", true],
+      ["Озон состоит из кислорода.", true],
+      ["Кислород необходим большинству наземных животных.", true],
+      ["Снег всегда белого цвета.", false],
+      ["Радуга может возникнуть после дождя.", true],
+      ["Молния обычно происходит без грома.", false],
+      ["Гром возникает вследствие быстрого нагрева воздуха.", true],
+      ["Свет всегда движется быстрее звука.", true],
+      ["Ноль является чётным числом.", true],
+      ["Минус один больше нуля.", false],
+      ["Квадрат имеет четыре равные стороны.", true],
+      ["Круг имеет углы.", false],
+      ["Число Пи меньше двух.", false],
+      ["Сумма углов треугольника равна 180 градусам.", true],
+      ["Прямой угол равен 90 градусам.", true],
+      ["Гекто обозначает число сто.", true],
+      ["Целое число всегда делится на ноль.", false],
+      ["Русский — официальный язык России.", true],
+      ["В алфавите русского языка 31 буква.", false],
+      ["В алфавите русского языка 33 буквы.", true],
+      ["Москва старше Санкт-Петербурга.", true],
+      ["Марианская впадина находится в Тихом океане.", true],
+      ["Амазонка является самой длинной рекой на Земле.", false],
+      ["Нил является самой длинной рекой в мире.", true],
+      ["Эверест находится в Европе.", false],
+      ["Эверест — самая высокая гора Земли над уровнем моря.", true],
+      ["Байкал является самым глубоким озером России.", true],
+      ["На Каспийском море есть приливы.", false],
+      ["Год делится на двенадцать месяцев.", true],
+      ["Високосный год короче обычного.", false],
+      ["Февраль может состоять из 29 дней.", true],
+      ["Неделя содержит восемь дней.", false],
+      ["В сутках 24 часа.", true],
+      ["В часе 60 секунд.", false],
+      ["Стрекоза живёт пятьсот лет.", false],
+      ["Тигр относится к кошачьим.", true],
+      ["Жираф имеет короткую шею.", false],
+      ["Крокодилы живут только в пустыне.", false],
+      ["Панда питается преимущественно бамбуком.", true],
+      ["Медведи не имеют когтей.", false],
+      ["Все птицы могут летать.", false],
+      ["Страус умеет бегать.", true],
+      ["Попугай относится к млекопитающим.", false],
+      ["Дельфин дышит жабрами.", false],
+      ["Аквариумная рыбка не дышит воздухом.", false],
+      ["Компас указывает на магнитный север.", true],
+      ["Глобус — это плоская карта.", false],
+      ["Компьютерная программа состоит из инструкций.", true],
+      ["Клавиатура предназначена только для прослушивания музыки.", false],
+      ["Интернет и всемирная паутина — одно и то же понятие.", false],
+      ["Email отправляется по электронной почте.", true],
+      ["Пароль лучше использовать уникальный для каждого аккаунта.", true],
+      ["Антивирус не может защитить от всех угроз.", true],
+      ["Дерево всегда излучает свет.", false],
+      ["Зелёные растения используют солнечный свет для фотосинтеза.", true],
+      ["Все грибы являются растениями.", false],
+      ["Шоколад получают из какао-бобов.", true],
+      ["Мёд делают птицы.", false],
+      ["Соль всегда является сладкой.", false]
+    ];
+
+    let current = 0;
+    let score = 0;
+    let mode = "true";
+    let questions = [];
+    let helpCount = 0;
+    let wrongStreak = 0;
+    let breakThreshold = 10 + Math.floor(Math.random() * 21);
+    let currentMood = "idle";
+    let meltdownActive = false;
+
+    const menu = document.getElementById("menu");
+    const quiz = document.getElementById("quiz");
+    const questionEl = document.getElementById("question");
+    const eyebrowEl = document.getElementById("eyebrow");
+    const stepLabel = document.getElementById("stepLabel");
+    const progressBar = document.getElementById("progressBar");
+    const answersEl = document.getElementById("answers");
+    const bob = document.getElementById("bob");
+    const bobBubble = document.getElementById("bobBubble");
+    const bobText = document.getElementById("bobText");
+    const bobStatus = document.getElementById("bobStatus");
+    const bobHelp = document.getElementById("bobHelp");
+    const bobBreakCount = document.getElementById("bobBreakCount");
+    const pinTool = document.getElementById("pinTool");
+    const hammerTool = document.getElementById("hammerTool");
+    const bobItemCount = document.getElementById("bobItemCount");
+
+    let pinHeld = false;
+    let pinX = 32;
+    let pinY = window.innerHeight - 90;
+    let bobDragging = false;
+    let bobVelocityX = 0;
+    let bobVelocityY = 0;
+    let bobThrowing = false;
+    let bobDragOffsetX = 0;
+    let bobDragOffsetY = 0;
+    let bobDragMoved = false;
+    let bobLastPointerX = 0;
+    let bobLastPointerY = 0;
+    let hammerHeld = false;
+    let hammerSwing = 0;
+    let fragmentBodies = [];
+    let holeBodies = [];
+
+    const trollLines = [
+      "Я щас не помогу — мне самому не до тебя.",
+      "Кнопку нажал, а совесть потерял.",
+      "Ну давай, гений. Ещё раз промахнись.",
+      "Эта логика из подвала упала.",
+      "Я это увидел. И мне больно.",
+      "Ты выбрал ответ или просто дрожишь?",
+      "Чувак, я подскажу: думай сам.",
+      "Снова ты? Я уже устал смеяться.",
+      "Позор плюс пятёрка за смелость.",
+      "Боб сказал: нифига себе ход.",
+      "Мозги включи — хотя бы режим экономии.",
+      "Ты как в шутке: почти попал.",
+      "Я бы помог, но тогда не будет весело.",
+      "Ответ где-то рядом. Точно не у тебя.",
+      "Ладно, назовём это творческим выбором.",
+      "Кнопки рядом, а логики нет.",
+      "Да ты сегодня чемпион по промахам.",
+      "Тихо. Боб тоже не понял вопрос.",
+      "Это не ошибка, это мой план.",
+      "Ну и кто тут умный? Не ты.",
+      "Я перехватил — чтобы тебе было хуже.",
+      "Скоро с ума сойду с твоими ответами.",
+      "Щас включу тишину. Нет, шутка.",
+      "Ты прям старался ответить плохо.",
+      "Боб наблюдает. Осуждает молча.",
+      "Ещё один промах и я плакать буду.",
+      "Плохой ответ. Хорошая попытка смыться.",
+      "Ложь у тебя тоже на автомате.",
+      "Мне смешно. Тебе не советую.",
+      "Ой, всё. Перехожу на тыканье.",
+      "Память есть, а знаний не видно.",
+      "Выбрал и сам удивился.",
+      "Слушай, а может просто угадать нормально?",
+      "Боб едет на пузырьке в никуда.",
+      "Тебя не троллить — с тобой скучно.",
+      "А теперь серьёзно: это кто читал?",
+      "Курсор дрожит сильнее тебя.",
+      "Ладно, сыграем в «угадай свою ошибку».",
+      "Не переживай, Боб переживает за всех.",
+      "Я бы проспал этот вопрос.",
+      "Ты нажал. Мир запомнит.",
+      "Скорость пульса: нет связи с мозгом.",
+      "Ответик? Нет ответа.",
+      "Ну всё, я потерял веру.",
+      "Ты ещё и долго думаешь.",
+      "Сейчас проверю уровень троллинга.",
+      "Боб любит правду, но ты — нет.",
+      "Кнопка красная могла бы быть честнее.",
+      "Не зли меня — я и так злой.",
+      "Ты снова сделал выбор. Зачем?",
+      "Ок, я буду молчать. Почти.",
+      "Мем уже летит к тебе.",
+      "Сдаёшься? Знаешь ответ — а где?",
+      "Нет, так не пойдёт.",
+      "Боб офигел и перехватил курсор.",
+      "Даже капсула тролля плачет.",
+      "Это был эпичный провал.",
+      "Я вам не Гарри Поттер с подсказками."
+    ];
+
+    const itemNames = [
+      "перо тролля", "гусля грома", "пузырь помех", "кнопкоед",
+      "тронутый молот", "космическая тапка", "дырокол", "мем-бум",
+      "глаз-контролёр", "конфета провала", "невидимая ложка",
+      "мяч разума", "антивирус стыда", "резиновая совесть",
+      "пульт упрямства", "призрак опечатки", "гнёт-перехват",
+      "кнопочная подкова", "банка гнева", "хохочущий провод",
+      "мешок с паузой", "магнит промаха", "тормоз курсора",
+      "злая подушка", "радужный кирпич", "чип капризов"
+    ];
+
+    const bobInventory = Array.from({ length: 656 }, (_, index) => {
+      const name = itemNames[index % itemNames.length];
+      return `${name} #${String(index + 1).padStart(3, "0")}`;
+    });
+
+    const rageOpeners = ["Ну блин,", "Ёпт,", "Бля, ну", "Чёрт,", "Дерьмо,", "Да ты заебал,", "К чёрту,", "Сука,", "Вот же жопа,", "Охренеть"];
+    const rageClosers = ["ты нажал не туда!", "как это можно было проиграть?", "мозги где оставил?", "ещё раз и я улечу!", "это последняя твоя фича!", "мемы закончатся раньше тебя!", "пузырёк сейчас взорвётся!", "я всё видел и молчу!", "кнопка знает лучше!", "карма включилась!"];
+    const rageLines = rageOpeners.flatMap((opener) =>
+      rageClosers.map((closer) => `${opener} ${closer}`)
+    ).slice(0, 58);
+    const neuroHamLines = [
+      "Ты опять промазал. Я не ИИ-помощник, я Боб-хам.",
+      "Чел, ты даже кнопку перепутать успел.",
+      "Это уже не троллинг, это натуральная борьба с фактом.",
+      "Мозги есть? Покажи где-нибудь.",
+      "Ты нажимаешь наугад и ебашишь по экрану.",
+      "Снова не туда. Позорище полное.",
+      "Я устал объяснять очевидное.",
+      "Ты ответил как человек с отключенным Wi-Fi.",
+      "Мне стыдно за твой курсор.",
+      "Нажал «ложь», но сам факт на тебя не работает."
+    ];
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function answerTemplate() {
+      return `
+        <button class="answer yes" type="button" data-answer="true">
+          <span class="answer-icon" aria-hidden="true">✓</span><span>ПРАВДА</span>
+        </button>
+        <button class="answer no" type="button" data-answer="false">
+          <span class="answer-icon" aria-hidden="true">×</span><span>ЛОЖЬ</span>
+        </button>`;
+    }
+
+    function showQuestion() {
+      const item = questions[current];
+      questionEl.textContent = item[0];
+      eyebrowEl.textContent = mode === "true"
+        ? "Режим: ищи правду"
+        : "Режим: ищи ложь";
+      stepLabel.textContent = `УРОВЕНЬ ${String(current + 1).padStart(2, "0")} / 90`;
+      progressBar.style.width = `${((current + 1) / 90) * 100}%`;
+    }
+
+    function startGame(selectedMode) {
+      mode = selectedMode;
+      current = 0;
+      score = 0;
+      helpCount = 0;
+      wrongStreak = 0;
+      breakThreshold = 10 + Math.floor(Math.random() * 21);
+      meltdownActive = false;
+      questions = shuffle(questionBank).slice(0, 90);
+      menu.hidden = true;
+      quiz.hidden = false;
+      bob.className = "bob";
+      bobHelp.disabled = false;
+      bobText.textContent = "Три секунды. Я почти проснулся.";
+      bobStatus.textContent = "IDLE";
+      bobBreakCount.textContent = `0 / ${breakThreshold}`;
+      bobItemCount.textContent = "656 предметов";
+      answersEl.innerHTML = answerTemplate();
+      showQuestion();
+    }
+
+    function setBobMood(mood, text) {
+      bob.className = `bob mood-${mood}`;
+      currentMood = mood;
+      bobText.textContent = text;
+      bobStatus.textContent = mood === "lazy" ? "LAZY" :
+        mood === "angry" ? "ANGRY" :
+        mood === "sad" ? "SAD" :
+        mood === "hate" ? "HATE" :
+        mood === "happy" ? "HAPPY" : "TROLL";
+      updateBobAppearance();
+      speakBob(text, mood);
+    }
+
+    function speakBob(text, mood = "idle") {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const phrase = new SpeechSynthesisUtterance(text);
+      phrase.lang = "ru-RU";
+      phrase.pitch = mood === "angry" || mood === "hate" ? 0.48 :
+        mood === "lazy" ? 0.72 : mood === "happy" ? 1.45 : 1.05;
+      phrase.rate = mood === "lazy" ? 0.68 : mood === "angry" || mood === "hate" ? 1.14 : 0.92;
+      phrase.volume = 0.78;
+      window.speechSynthesis.speak(phrase);
+    }
+
+    function updateBobAppearance() {
+      const isMovingFast = bob.dataset.speed === "fast";
+      bob.classList.toggle("speed-fast", isMovingFast);
+      const hue = {
+        idle: 194,
+        lazy: 215,
+        happy: 92,
+        correct: 112,
+        sad: 218,
+        angry: 352,
+        hate: 318,
+        trolled: 278
+      }[currentMood] ?? 194;
+      bob.style.setProperty("--bob-hue", hue);
+    }
+
+    let bobTargetX = window.innerWidth - 364;
+    let bobTargetY = window.innerHeight - 210;
+    let bobMoveSpeed = 0.018;
+
+    function flyBob() {
+      if (quiz.hidden) return;
+      const bobWidth = window.innerWidth < 700 ? 255 : 330;
+      const bobHeight = 180;
+      bobTargetX = Math.max(8, Math.floor(Math.random() * (window.innerWidth - bobWidth - 16)));
+      bobTargetY = Math.max(8, Math.floor(Math.random() * (window.innerHeight - bobHeight - 16)));
+      bob.style.right = "auto";
+      bob.style.bottom = "auto";
+      const moodSpeed = { lazy: .008, sad: .012, idle: .018, angry: .042, hate: .068, happy: .028 };
+      bobMoveSpeed = moodSpeed[currentMood] ?? (.012 + Math.random() * .055);
+      bob.dataset.speed = bobMoveSpeed > .035 ? "fast" : "slow";
+      updateBobAppearance();
+    }
+
+    function randomBobSpeech() {
+      if (quiz.hidden) return;
+      if (Math.random() > 0.58) {
+        const line = trollLines[Math.floor(Math.random() * trollLines.length)];
+        bobText.textContent = line;
+        bobStatus.textContent = "CHATTING";
+        const randomMood = ["idle", "lazy", "sad", "trolled"][Math.floor(Math.random() * 4)];
+        setBobMood(randomMood, line);
+      }
+      flyBob();
+    }
+
+    function animatePhysics() {
+      holeBodies.forEach((hole) => {
+        hole.life -= 16;
+        const holeCenterX = hole.x + 58;
+        const holeCenterY = hole.y + 58;
+
+        [bob].forEach((target) => {
+          if (target.classList?.contains("bob-dragging")) return;
+          const rect = target.getBoundingClientRect();
+          const dx = holeCenterX - (rect.left + rect.width / 2);
+          const dy = holeCenterY - (rect.top + rect.height / 2);
+          const distance = Math.hypot(dx, dy);
+          if (distance < 220) {
+            const pull = (1 - distance / 220) * .025 * Number(hole.dataset.power);
+            bobVelocityX += dx * pull;
+            bobVelocityY += dy * pull;
+            bobThrowing = true;
+          }
+        });
+
+        document.querySelectorAll(".answer, .restart, .mode-card").forEach((target) => {
+          if (target.classList.contains("button-shattered")) return;
+          const rect = target.getBoundingClientRect();
+          const dx = holeCenterX - (rect.left + rect.width / 2);
+          const dy = holeCenterY - (rect.top + rect.height / 2);
+          const distance = Math.hypot(dx, dy);
+          if (distance < 190) {
+            const pull = (1 - distance / 190) * 10;
+            target.style.transform = `translate(${dx * pull * .002}px, ${dy * pull * .002}px) scale(${1 - pull * .006})`;
+          }
+        });
+      });
+
+      fragmentBodies = fragmentBodies.filter((body) => {
+        if (!body.element.isConnected) return false;
+        body.vy += .38;
+        body.x += body.vx;
+        body.y += body.vy;
+        body.rotation += body.vr;
+
+        if (body.y > window.innerHeight - 30) {
+          body.y = window.innerHeight - 30;
+          body.vy *= -.48;
+          body.vx *= .82;
+          body.vr *= .7;
+        }
+        if (body.x < 0 || body.x > window.innerWidth - 20) body.vx *= -.75;
+
+        body.element.style.left = `${body.x}px`;
+        body.element.style.top = `${body.y}px`;
+        body.element.style.transform = `rotate(${body.rotation}deg)`;
+        return true;
+      });
+
+      requestAnimationFrame(animatePhysics);
+    }
+
+    function animateBob() {
+      if (!bob.style.left) bob.style.left = `${bobTargetX}px`;
+      if (!bob.style.top) bob.style.top = `${bobTargetY}px`;
+      const rect = bob.getBoundingRect ? bob.getBoundingRect() : bob.getBoundingClientRect();
+      const bobX = parseFloat(bob.style.left) || rect.left;
+      const bobY = parseFloat(bob.style.top) || rect.top;
+
+      if (bobDragging) {
+        // Dragging is handled directly by pointer movement.
+      } else if (bobThrowing) {
+        let nextX = bobX + bobVelocityX;
+        let nextY = bobY + bobVelocityY;
+        const maxX = window.innerWidth - 330;
+        const maxY = window.innerHeight - 180;
+        if (nextX <= 0 || nextX >= maxX) {
+          bobVelocityX *= -.72;
+          nextX = Math.max(0, Math.min(maxX, nextX));
+        }
+        if (nextY <= 0 || nextY >= maxY) {
+          bobVelocityY *= -.72;
+          nextY = Math.max(0, Math.min(maxY, nextY));
+        }
+        bobVelocityX *= .985;
+        bobVelocityY *= .985;
+        if (Math.abs(bobVelocityX) + Math.abs(bobVelocityY) < .65) {
+          bobThrowing = false;
+          bobStatus.textContent = "RELAXED";
+        }
+        bob.style.left = `${nextX}px`;
+        bob.style.top = `${nextY}px`;
+      } else {
+        const nextX = bobX + (bobTargetX - bobX) * bobMoveSpeed;
+        const nextY = bobY + (bobTargetY - bobY) * bobMoveSpeed;
+        bob.style.left = `${nextX}px`;
+        bob.style.top = `${nextY}px`;
+      }
+      bob.style.right = "auto";
+      bob.style.bottom = "auto";
+      requestAnimationFrame(animateBob);
+    }
+
+    function updateBreakMeter() {
+      bobBreakCount.textContent = `${wrongStreak} / ${breakThreshold}`;
+      bobBreakCount.style.color = wrongStreak >= breakThreshold * 0.7 ? "#9e173d" : "";
+    }
+
+    function triggerMeltdown() {
+      if (meltdownActive) return;
+      meltdownActive = true;
+      wrongStreak = 0;
+      bobBreakCount.textContent = `Срыв! / ${breakThreshold}`;
+      bob.className = "bob mood-meltdown";
+      currentMood = "hate";
+      bob.style.setProperty("--bob-hue", 4);
+      bob.dataset.speed = "fast";
+      bobStatus.textContent = "НЕЙРО-СРЫВ";
+      const line = "ВСЁ, НАТУРА БЛИН ПЕРЕГРЕЛАСЬ! Я ДЕМОН, ВЫРУБАЮ ВСЁ НАХУЙ!";
+      bobText.textContent = line;
+      speakBob(line, "hate");
+      throwMeme();
+      flyBob();
+      sabotageControls();
+      document.querySelector(".shell")?.classList.add("meltdown-shell");
+
+      document.querySelectorAll(".answer, .mode-card, .restart").forEach((button) => {
+        button.disabled = true;
+        button.classList.add("bob-broken");
+      });
+
+      setTimeout(() => {
+        document.querySelectorAll(".answer, .mode-card, .restart").forEach((button) => {
+          button.disabled = false;
+          button.classList.remove("bob-broken");
+        });
+        meltdownActive = false;
+        document.querySelector(".shell")?.classList.remove("meltdown-shell");
+        setBobMood("hate", "Кнопки починил. Не благодарите.");
+        wrongStreak = 0;
+        breakThreshold = 10 + Math.floor(Math.random() * 21);
+        updateBreakMeter();
+        if (!quiz.hidden) {
+          bobHelp.disabled = false;
+          if (current >= 90) {
+            showResult();
+          } else {
+            answersEl.innerHTML = answerTemplate();
+            showQuestion();
+          }
+        }
+      }, 2400);
+    }
+
+    function throwMeme() {
+      const oldMeme = document.querySelector(".bob-meme");
+      if (oldMeme) oldMeme.remove();
+
+      const meme = document.createElement("div");
+      meme.className = "bob-meme";
+      const memes = [
+        ["КОГДА Нажал НЕ ТУ КНОПКУ", "БОБ НАБЛЮДАЕТ"],
+        ["МОЗГ В ЭТОТ МОМЕНТ", "OFFLINE"],
+        ["ПРАВДА В ВОПРОСЕ", "А ТЫ ОТВЕТИЛ ПО ДРУГОМУ"],
+        ["УРОВЕНЬ ОШИБКИ", "ЭПИЧЕСКИЙ"],
+        ["БОБ ЗНАЛ ОТВЕТ", "НО НЕ СКАЗАЛ"],
+        ["ЧЕЛ, СЕРЬЁЗНО?", "ДАЖЕ КУРСОР В ШОКЕ"]
+      ];
+      const [top, bottom] = memes[Math.floor(Math.random() * memes.length)];
+      meme.innerHTML = `<span>${top}</span><b>${bottom}</b>`;
+      const x = Math.max(10, Math.floor(Math.random() * (window.innerWidth - 190)));
+      const y = Math.max(70, Math.floor(Math.random() * (window.innerHeight - 230)));
+      meme.style.left = `${x}px`;
+      meme.style.top = `${y}px`;
+      document.body.appendChild(meme);
+      setTimeout(() => meme.remove(), 1700);
+    }
+
+    function createHole(x, y, power = 1) {
+      const hole = document.createElement("div");
+      hole.className = "physics-hole";
+      hole.style.left = `${x - 58}px`;
+      hole.style.top = `${y - 58}px`;
+      hole.dataset.power = String(power);
+      document.body.appendChild(hole);
+      const body = { element: hole, x: x - 58, y: y - 58, vx: 0, vy: 0, life: 8000 };
+      holeBodies.push(body);
+      setTimeout(() => {
+        hole.classList.add("hole-closing");
+        setTimeout(() => {
+          hole.remove();
+          holeBodies = holeBodies.filter((item) => item !== body);
+        }, 700);
+      }, 8000);
+    }
+
+    function smashButton(button) {
+      if (!button || button.classList.contains("button-shattered")) return;
+      const rect = button.getBoundingClientRect();
+      button.classList.add("button-shattered");
+      button.style.pointerEvents = "none";
+
+      const pieces = 7;
+      for (let i = 0; i < pieces; i += 1) {
+        const shard = document.createElement("div");
+        shard.className = "button-shard";
+        shard.textContent = i % 2 === 0 ? "!" : "•";
+        shard.style.width = `${rect.width / 4}px`;
+        shard.style.height = `${rect.height / 3}px`;
+        shard.style.left = `${rect.left + (i % 3) * rect.width / 3}px`;
+        shard.style.top = `${rect.top + Math.floor(i / 3) * rect.height / 3}px`;
+        shard.style.transform = `rotate(${Math.random() * 24 - 12}deg)`;
+        document.body.appendChild(shard);
+        const body = {
+          element: shard,
+          x: rect.left + (i % 3) * rect.width / 3,
+          y: rect.top + Math.floor(i / 3) * rect.height / 3,
+          vx: (Math.random() - .5) * 16,
+          vy: -6 - Math.random() * 12,
+          rotation: Math.random() * 360,
+          vr: (Math.random() - .5) * 18
+        };
+        fragmentBodies.push(body);
+        setTimeout(() => {
+          shard.classList.add("draggable-shard");
+        }, 30);
+        let shardDragging = false;
+        shard.addEventListener("pointerdown", (event) => {
+          shardDragging = true;
+          shard.setPointerCapture(event.pointerId);
+          body.vx = 0;
+          body.vy = 0;
+          shard.classList.add("shard-dragging");
+        });
+        shard.addEventListener("pointermove", (event) => {
+          if (!shardDragging) return;
+          body.x = event.clientX - 20;
+          body.y = event.clientY - 12;
+        });
+        shard.addEventListener("pointerup", (event) => {
+          if (!shardDragging) return;
+          shardDragging = false;
+          body.vx = (Math.random() - .5) * 12;
+          body.vy = -5 - Math.random() * 8;
+          shard.classList.remove("shard-dragging");
+        });
+      }
+
+      button.style.opacity = "0";
+      button.style.transform = "scale(.05) rotate(18deg)";
+      setTimeout(() => {
+        button.style.opacity = "";
+        button.style.pointerEvents = "";
+        button.classList.remove("button-shattered");
+        button.style.transform = "";
+      }, 5200);
+    }
+
+    function popBob() {
+      if (Math.random() < .20) {
+        bob.classList.add("bob-popped");
+        bobText.textContent = "ЛЯ! ПОДУВАЛЬНИК ТВОЙ ОТКАТИЛ!";
+        bobStatus.textContent = "Лопнул";
+        speakBob("Лопнул я нахуй, доволен?", "hate");
+        setTimeout(() => {
+          bob.classList.remove("bob-popped");
+          bobText.textContent = "Опять целый. Обидно.";
+          bobStatus.textContent = "READY";
+        }, 1800);
+      }
+    }
+
+    function useRandomBobItem() {
+      if (quiz.hidden || meltdownActive) return;
+      const item = bobInventory[Math.floor(Math.random() * bobInventory.length)];
+      bobText.textContent = `Достаю: ${item}`;
+      bobStatus.textContent = "ПРЕДМЕТ";
+      const roll = Math.floor(Math.random() * 8);
+
+      if (roll === 0) {
+        sabotageControls();
+      } else if (roll === 1) {
+        dodgeFromCursor({ clientX: Math.random() * window.innerWidth, clientY: Math.random() * window.innerHeight });
+      } else if (roll === 2) {
+        flyBob();
+        throwMeme();
+      } else if (roll === 3) {
+        createHole(Math.random() * window.innerWidth, Math.random() * window.innerHeight, 1);
+      } else if (roll === 4) {
+        document.querySelectorAll(".answer").forEach((button) => smashButton(button));
+      } else if (roll === 5) {
+        bobVelocityX = (Math.random() - .5) * 20;
+        bobVelocityY = (Math.random() - .5) * 20;
+        bobThrowing = true;
+      } else if (roll === 6) {
+        setBobMood("lazy", `${item}: лень активирована.`);
+      } else {
+        setBobMood("hate", `${item}: это сейчас мешает тебе.`);
+      }
+    }
+
+    function deflateTarget(target, bobTarget = false) {
+      if (!target || target.classList.contains("deflating")) return;
+      target.classList.add("deflating");
+      target.classList.remove("bob-flying");
+      target.style.animation = "none";
+
+      if (bobTarget) {
+        bobVelocityX *= .25;
+        bobVelocityY *= .25;
+        bobText.textContent = "Ой! Отпусти иглу, урод!";
+        bobStatus.textContent = "БУХ!";
+        setBobMood("angry", "Ой! Ты меня проткнул!");
+        bob.classList.add("deflating");
+        speakBob("Ах ты сука, ты меня проткнул!", "angry");
+      }
+
+      setTimeout(() => {
+        target.classList.remove("deflating");
+        target.style.animation = "";
+        if (bobTarget) {
+          bob.className = "bob";
+          bobText.textContent = "Надулся обратно. Почти.";
+          bobStatus.textContent = "READY";
+        }
+      }, 2100);
+    }
+
+    pinTool.addEventListener("pointerdown", (event) => {
+      pinHeld = true;
+      pinTool.setPointerCapture(event.pointerId);
+      pinTool.classList.add("pin-held");
+      pinX = event.clientX;
+      pinY = event.clientY;
+      pinTool.style.left = `${pinX - 20}px`;
+      pinTool.style.top = `${pinY - 65}px`;
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      dodgeFromCursor(event);
+      if (bobDragging) {
+        bobDragMoved = true;
+        bobVelocityX = event.clientX - bobLastPointerX;
+        bobVelocityY = event.clientY - bobLastPointerY;
+        bobLastPointerX = event.clientX;
+        bobLastPointerY = event.clientY;
+        const x = Math.max(0, Math.min(window.innerWidth - 330, event.clientX - bobDragOffsetX));
+        const y = Math.max(0, Math.min(window.innerHeight - 180, event.clientY - bobDragOffsetY));
+        bob.style.left = `${x}px`;
+        bob.style.top = `${y}px`;
+      }
+
+      if (pinHeld) {
+        pinX = event.clientX;
+        pinY = event.clientY;
+        pinTool.style.left = `${pinX - 20}px`;
+        pinTool.style.top = `${pinY - 65}px`;
+
+        const bobRect = bob.getBoundingClientRect();
+        if (pinX > bobRect.left && pinX < bobRect.right &&
+            pinY > bobRect.top && pinY < bobRect.bottom) {
+          deflateTarget(bob, true);
+        }
+
+        document.querySelectorAll(".answer, .mode-card, .restart").forEach((button) => {
+          const rect = button.getBoundingClientRect();
+          if (pinX > rect.left && pinX < rect.right &&
+              pinY > rect.top && pinY < rect.bottom) {
+            deflateTarget(button);
+          }
+        });
+      }
+    });
+
+    window.addEventListener("pointerup", (event) => {
+      if (bobDragging) {
+        bobDragging = false;
+        bobThrowing = Math.abs(bobVelocityX) + Math.abs(bobVelocityY) > 8;
+        bob.classList.remove("bob-dragging");
+        if (bobThrowing) {
+          bobText.textContent = "Бля, отпускай, я лететь буду!";
+          bobStatus.textContent = "THROWN";
+          setBobMood("angry", "Пусти немедленно!");
+          throwMeme();
+        }
+        setTimeout(() => { bobDragMoved = false; }, 80);
+      }
+
+      if (pinHeld) {
+        pinHeld = false;
+        pinTool.classList.remove("pin-held");
+        pinTool.style.left = "";
+        pinTool.style.top = "";
+      }
+    });
+
+    hammerTool.addEventListener("pointerdown", (event) => {
+      hammerHeld = true;
+      hammerSwing = 0;
+      hammerTool.setPointerCapture(event.pointerId);
+      hammerTool.classList.add("hammer-held");
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      if (!hammerHeld) return;
+      hammerSwing = event.movementX + event.movementY;
+      hammerTool.style.left = `${event.clientX - 35}px`;
+      hammerTool.style.top = `${event.clientY - 72}px`;
+      hammerTool.style.right = "auto";
+      hammerTool.style.bottom = "auto";
+      hammerTool.classList.toggle("hammer-swing", Math.abs(hammerSwing) > 4);
+
+      const hammerRect = hammerTool.getBoundingClientRect();
+      const bobRect = bob.getBoundingClientRect();
+      if (hammerRect.left < bobRect.right && hammerRect.right > bobRect.left &&
+          hammerRect.top < bobRect.bottom && hammerRect.bottom > bobRect.top &&
+          Math.abs(hammerSwing) > 5) {
+        hammerSwing = 0;
+        const dx = (bobRect.left + bobRect.width / 2) - event.clientX;
+        const dy = (bobRect.top + bobRect.height / 2) - event.clientY;
+        bobVelocityX = dx * .32;
+        bobVelocityY = dy * .32;
+        bobThrowing = true;
+        bobText.textContent = "ПРОТИВНЫЙ МОЛОТ! Я СЕЙЧАС ВАС...";
+        bobStatus.textContent = "Удар";
+        setBobMood("hate", "Да ты меня чуть не разнёс!");
+        popBob();
+        throwMeme();
+      }
+
+      document.querySelectorAll(".answer, .mode-card, .restart").forEach((button) => {
+        if (button.disabled || button.classList.contains("button-shattered")) return;
+        const rect = button.getBoundingClientRect();
+        if (hammerRect.left < rect.right && hammerRect.right > rect.left &&
+            hammerRect.top < rect.bottom && hammerRect.bottom > rect.top &&
+            Math.abs(hammerSwing) > 5) {
+          hammerSwing = 0;
+          smashButton(button);
+          setBobMood("angry", "Молот по кнопкам — грязный трюк!");
+        }
+      });
+    });
+
+    window.addEventListener("pointerup", () => {
+      if (hammerHeld) {
+        hammerHeld = false;
+        hammerTool.classList.remove("hammer-held", "hammer-swing");
+        hammerTool.style.left = "";
+        hammerTool.style.top = "";
+      }
+    });
+
+    bobHelp.addEventListener("pointerdown", (event) => {
+      if (meltdownActive) return;
+      bobDragging = true;
+      bobThrowing = false;
+      bobLastPointerX = event.clientX;
+      bobLastPointerY = event.clientY;
+      bobHelp.setPointerCapture(event.pointerId);
+      bob.classList.add("bob-dragging");
+      bobVelocityX = 0;
+      bobVelocityY = 0;
+
+      const rect = bob.getBoundingClientRect();
+      bobDragOffsetX = event.clientX - rect.left;
+      bobDragOffsetY = event.clientY - rect.top;
+      bob.style.left = `${rect.left}px`;
+      bob.style.top = `${rect.top}px`;
+      bob.style.right = "auto";
+      bob.style.bottom = "auto";
+    });
+
+    function sabotageControls() {
+      const buttons = [...document.querySelectorAll(".answer")];
+      if (!buttons.length) return;
+      buttons.forEach((button, index) => {
+        const offsetX = (Math.random() * 28 - 14).toFixed(0);
+        const offsetY = (Math.random() * 18 - 9).toFixed(0);
+        const rotation = (Math.random() * 8 - 4).toFixed(1);
+        button.style.transform = `translate(${offsetX}px, ${offsetY}px) rotate(${rotation}deg)`;
+        button.style.order = index === 0 ? String(Math.random() > .5 ? 2 : 1) : String(Math.random() > .5 ? 1 : 2);
+      });
+      setTimeout(() => {
+        buttons.forEach((button) => {
+          button.style.transform = "";
+          button.style.order = "";
+        });
+      }, 1500);
+    }
+
+    function dodgeFromCursor(event) {
+      if (pinHeld || meltdownActive || document.querySelector(".deflating")) return;
+      document.querySelectorAll(".answer, .restart").forEach((button) => {
+        if (button.disabled || button.dataset.dodgeCooldown === "true") return;
+        const rect = button.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const distance = Math.hypot(event.clientX - cx, event.clientY - cy);
+        if (distance < 92 && Math.random() < .36) {
+          button.dataset.dodgeCooldown = "true";
+          const directionX = cx - event.clientX;
+          const directionY = cy - event.clientY;
+          const magnitude = Math.hypot(directionX, directionY) || 1;
+          const dodgeX = (directionX / magnitude) * (90 + Math.random() * 90);
+          const dodgeY = (directionY / magnitude) * (24 + Math.random() * 36);
+          button.style.transition = "transform .25s cubic-bezier(.2,.9,.2,1)";
+          button.style.transform = `translate(${dodgeX}px, ${dodgeY}px) rotate(${Math.random() * 8 - 4}deg)`;
+          button.textContent = Math.random() < .5 ? "НЕ ПОЙМАЕШЬ" : "УБЕЖАЛ";
+          setTimeout(() => {
+            button.style.transform = "";
+            if (button.dataset.answer === "true") {
+              button.innerHTML = '<span class="answer-icon" aria-hidden="true">✓</span><span>ПРАВДА</span>';
+            } else if (button.dataset.answer === "false") {
+              button.innerHTML = '<span class="answer-icon" aria-hidden="true">×</span><span>ЛОЖЬ</span>';
+            }
+            button.dataset.dodgeCooldown = "false";
+          }, 900);
+        }
+      });
+    }
+
+    bobHelp.addEventListener("click", () => {
+      if (bobDragMoved) return;
+      if (quiz.hidden || bobHelp.disabled) return;
+
+      helpCount += 1;
+      const moodRoll = Math.random();
+      const expected = mode === "true" ? questions[current][1] : !questions[current][1];
+
+      if (moodRoll < 0.22) {
+        setBobMood("lazy", "Не хочу. Сам думай. Хра-хра...");
+        return;
+      }
+
+      if (moodRoll < 0.45) {
+        bob.className = "bob mood-angry meme";
+        bobStatus.textContent = "ANGRY";
+        bobText.textContent = trollLines[Math.floor(Math.random() * trollLines.length)];
+        document.querySelector(`[data-answer="${expected ? "false" : "true"}"]`)?.click();
+        return;
+      }
+
+      if (moodRoll < 0.82) {
+        setBobMood("happy", "Я в деле! Жми и принимай победу.");
+        document.querySelector(`[data-answer="${expected ? "true" : "false"}"]`)?.click();
+        return;
+      }
+
+      bob.className = "bob mood-lazy meme";
+      bobStatus.textContent = "TROLL";
+      bobText.textContent = trollLines[Math.floor(Math.random() * trollLines.length)];
+      document.querySelector(`[data-answer="${expected ? "false" : "true"}"]`)?.click();
+    });
+
+    function showResult() {
+      eyebrowEl.textContent = "КАМПАНИЯ ЗАВЕРШЕНА";
+      stepLabel.textContent = "РЕЗУЛЬТАТ";
+      progressBar.style.width = "100%";
+      questionEl.textContent = `Точность: ${score} / 90`;
+      answersEl.innerHTML = `
+        <button class="restart" type="button" data-action="restart">ЕЩЁ РАЗ</button>
+        <button class="restart menu-button" type="button" data-action="menu">В МЕНЮ</button>`;
+    }
+
+    document.querySelectorAll(".mode-card").forEach((button) => {
+      button.addEventListener("click", () => startGame(button.dataset.mode));
+    });
+
+    answersEl.addEventListener("click", (event) => {
+      const answerButton = event.target.closest(".answer");
+      const actionButton = event.target.closest(".restart");
+
+      if (actionButton) {
+        if (actionButton.dataset.action === "menu") {
+          quiz.hidden = true;
+          menu.hidden = false;
+        } else {
+          startGame(mode);
+        }
+        return;
+      }
+
+      if (!answerButton || answerButton.disabled) return;
+
+      const expected = mode === "true" ? questions[current][1] : !questions[current][1];
+      let selected = answerButton.dataset.answer === "true";
+      if (!meltdownActive && wrongStreak >= 3 && Math.random() < 0.09) {
+        selected = !selected;
+        setBobMood("hate", "Управление перехвачено. Тебе полагается другая ложь.");
+        throwMeme();
+        sabotageControls();
+      }
+      const isCorrect = selected === expected;
+      if (isCorrect) score += 1;
+
+      document.querySelectorAll(".answer").forEach((item) => {
+        item.disabled = true;
+        const itemIsExpected = (item.dataset.answer === "true") === expected;
+        item.classList.add(itemIsExpected ? "correct" : "wrong");
+      });
+      bobHelp.disabled = true;
+
+      if (isCorrect) {
+        updateBreakMeter();
+        bob.className = "bob mood-happy";
+        currentMood = "correct";
+        bobStatus.textContent = "HAPPY";
+        bobText.textContent = Math.random() < 0.5
+          ? "Красиво! Сигнал принят."
+          : "Боб радовался. Коротко.";
+        bob.style.setProperty("--bob-hue", 112);
+        speakBob(bobText.textContent, "happy");
+      } else {
+        wrongStreak += 1;
+        updateBreakMeter();
+        const moodChoice = Math.random();
+        bob.className = moodChoice < .45 ? "bob mood-angry meme" :
+          moodChoice < .75 ? "bob mood-sad meme" : "bob mood-hate meme";
+        currentMood = moodChoice < .45 ? "angry" : moodChoice < .75 ? "sad" : "hate";
+        bob.classList.toggle("speed-fast", currentMood === "hate");
+        bobStatus.textContent = "WRONG";
+        updateBobAppearance();
+        const rageLine = Math.random() < .45
+          ? neuroHamLines[Math.floor(Math.random() * neuroHamLines.length)]
+          : rageLines[Math.floor(Math.random() * rageLines.length)];
+        bobText.textContent = rageLine;
+        speakBob(rageLine, currentMood);
+        throwMeme();
+        flyBob();
+        if (wrongStreak >= breakThreshold) triggerMeltdown();
+      }
+
+      current += 1;
+
+      setTimeout(() => {
+        if (meltdownActive) return;
+        if (current >= 90) {
+          showResult();
+        } else {
+          answersEl.innerHTML = answerTemplate();
+          bobHelp.disabled = false;
+          bob.className = "bob";
+          bobText.textContent = "Новая загадка. Чего ждём?";
+          bobStatus.textContent = "READY";
+          showQuestion();
+        }
+      }, 850);
+    });
+
+    requestAnimationFrame(animateBob);
+    requestAnimationFrame(animatePhysics);
+    setInterval(randomBobSpeech, 12000);
+    setInterval(useRandomBobItem, 16000);
+  </script>
+</body>
+</html>
